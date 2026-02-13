@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>To My Favorite Wizard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+DW+Pica&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'IM+Fell+DW+Pica', serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #2c1e14 0%, #000 70%);
+            z-index: -1;
+        }
+
+        .scroll {
+            background: #e8d5b5;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+            text-align: center;
+            max-width: 350px;
+            width: 85%;
+            border: 4px double #4a0404;
+            position: relative;
+            z-index: 5;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: #4a0404;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            min-height: 50px;
+        }
+
+        .hp-btn {
+            padding: 12px 20px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            border: 2px solid #3d2b1f;
+            cursor: pointer;
+            background: #4a0404;
+            color: #d4af37;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: inline-block;
+            text-decoration: none;
+            user-select: none;
+        }
+
+        #noBtn {
+            background: #3d2b1f;
+            color: #e8d5b5;
+            z-index: 1000; /* Ensure it stays on top when moving */
+        }
+
+        .hidden { display: none !important; }
+        
+        .reveal-active {
+            display: block !important;
+            animation: magicReveal 1s forwards;
+        }
+
+        @keyframes magicReveal {
+            0% { opacity: 0; transform: scale(0.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scroll" id="mainCard">
+        <div style="font-size: 30px; color: #4a0404;">📜</div>
+        <h1>I Solemnly Swear...</h1>
+        <p>To my truly awesome husband,</p>
+        <p>I’ve looked into the Mirror of Erised, and it’s always you.</p>
+        <p><strong>Will you be my Valentine?</strong></p>
+
+        <div class="btn-container">
+            <button class="hp-btn" id="yesBtn" onclick="initiateMagic(event)">Accio Yes!</button>
+            <button class="hp-btn" id="noBtn" onclick="teleportButton()">Confundo!</button>
+        </div>
+    </div>
+
+    <div id="celebration" class="scroll hidden">
+        <div style="font-size: 40px; margin-bottom: 10px;">⚡</div>
+        <h1 style="color: #4a0404;">Now you are stuck with me! ❤️</h1>
+        <p>(No Unbreakable Vow required)</p>
+        <p style="font-style: italic; border-top: 1px solid rgba(74, 4, 4, 0.3); padding-top: 15px; margin-top: 20px;">
+            "After all this time? Always."
+        </p>
+        <div style="font-size: 30px; margin-top: 10px;">💍</div>
+    </div>
+
+    <script>
+        let clickCount = 0;
+
+        function teleportButton() {
+            const btn = document.getElementById('noBtn');
+            clickCount++;
+            
+            // Change text after multiple attempts
+            if(clickCount >= 2) btn.innerText = "Are you serious?!";
+            else btn.innerText = "Try Again!";
+
+            // Calculate random position within the screen, avoiding edges
+            const padding = 50;
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - padding * 2) + padding;
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - padding * 2) + padding;
+            
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function initiateMagic(e) {
+            // Prevent any double-firing
+            e.preventDefault();
+            
+            const mainCard = document.getElementById('mainCard');
+            const celebration = document.getElementById('celebration');
+
+            // Use click coordinates if available, otherwise use screen center
+            const x = e.clientX || window.innerWidth / 2;
+            const y = e.clientY || window.innerHeight / 2;
+
+            // Heart Burst
+            for(let i = 0; i < 150; i++) {
+                createHeart(x, y);
+            }
+
+            // UI Transition
+            mainCard.classList.add('hidden');
+            celebration.classList.remove('hidden');
+            celebration.classList.add('reveal-active');
+        }
+
+        function createHeart(startX, startY) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            
+            const types = ['❤️', '💖', '✨', '🔥'];
+            heart.innerHTML = types[Math.floor(Math.random() * types.length)];
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            heart.style.left = startX + 'px';
+            heart.style.top = startY + 'px';
+            
+            document.body.appendChild(heart);
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 600 + 200;
+            const destX = Math.cos(angle) * velocity;
+            const destY = Math.sin(angle) * velocity;
+
+            heart.animate([
+                { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                { transform: `translate(${destX}px, ${destY}px) scale(0) rotate(360deg)`, opacity: 0 }
+            ], {
+                duration: 1000 + Math.random() * 1000,
+                easing: 'ease-out'
+            }).onfinish = () => heart.remove();
+        }
+    </script>
+</body>
+</html>
